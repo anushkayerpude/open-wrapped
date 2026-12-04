@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ShaderAnimation from "@/components/ui/iridescent-braided-shader";
 
@@ -20,13 +21,13 @@ export default function Home() {
       </p>
 
       <div className="relative z-10 mt-6">
-        <button
-          type="button"
+        <Link
+          href="/auth"
           className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 font-display text-sm font-black italic tracking-tight text-black shadow-[0_0_28px_rgba(153,230,255,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.99] sm:text-base"
         >
           <span>Get my Wrapped</span>
           <ArrowRight className="size-4" aria-hidden="true" />
-        </button>
+        </Link>
       </div>
     </main>
   );
