@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700-italic.css";
+import "@fontsource/plus-jakarta-sans/800-italic.css";
+import "@fontsource/archivo/600-italic.css";
 import "@fontsource/archivo/900-italic.css";
 import "./globals.css";
 
