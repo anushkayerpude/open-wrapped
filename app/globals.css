@@ -128,4 +128,43 @@
   html {
     @apply font-sans;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  :where(a:any-link, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid #99e6ff;
+    outline-offset: 3px;
+  }
+}
+
+.text-neon-sm {
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.8),
+    0 0 18px rgba(153, 230, 255, 0.55),
+    0 0 38px rgba(38, 115, 255, 0.4);
+}
+
+.text-neon-lg {
+  text-shadow:
+    0 0 12px rgba(255, 255, 255, 0.8),
+    0 0 28px rgba(153, 230, 255, 0.55),
+    0 0 64px rgba(38, 115, 255, 0.4);
+}
+
+.text-neon-heading {
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.65),
+    0 0 24px rgba(153, 230, 255, 0.42),
+    0 0 50px rgba(38, 115, 255, 0.3);
+}
+
+.neon-card {
+  background: rgba(8, 10, 16, 0.72);
+  border: 1px solid rgba(153, 230, 255, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 18px 48px -24px rgba(38, 115, 255, 0.35);
+  backdrop-filter: blur(16px);
 }

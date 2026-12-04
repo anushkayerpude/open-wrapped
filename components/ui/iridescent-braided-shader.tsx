@@ -53,6 +53,7 @@ interface ShaderSceneState {
   } | null;
   animationId: number | null;
   onWindowResize: (() => void) | null;
+  disposeListeners: (() => void) | null;
 }
 
 export default function ShaderAnimation(): React.JSX.Element {
@@ -64,6 +65,7 @@ export default function ShaderAnimation(): React.JSX.Element {
     uniforms: null,
     animationId: null,
     onWindowResize: null,
+    disposeListeners: null,
   });
 
   useEffect(() => {
@@ -198,6 +200,8 @@ export default function ShaderAnimation(): React.JSX.Element {
       renderer.setPixelRatio(window.devicePixelRatio || 1);
       container.appendChild(renderer.domElement);
 
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
       // Resize handler
       const onWindowResize = () => {
         if (!containerRef.current) return;
@@ -205,20 +209,41 @@ export default function ShaderAnimation(): React.JSX.Element {
         renderer.setSize(rect.width, rect.height);
         uniforms.resolution.value.x = renderer.domElement.width;
         uniforms.resolution.value.y = renderer.domElement.height;
+        if (motionQuery.matches) {
+          renderer.render(scene, camera);
+        }
       };
 
       onWindowResize();
       window.addEventListener("resize", onWindowResize, false);
 
-      // Animation loop
+      // Animation loop (paused when user prefers reduced motion)
       const animate = () => {
-        if (!isMounted) return;
+        if (!isMounted || motionQuery.matches) return;
         sceneRef.current.animationId = requestAnimationFrame(animate);
         uniforms.time.value += 0.05;
         renderer.render(scene, camera);
       };
 
-      animate();
+      const onMotionChange = () => {
+        if (motionQuery.matches) {
+          if (sceneRef.current.animationId) {
+            cancelAnimationFrame(sceneRef.current.animationId);
+            sceneRef.current.animationId = null;
+          }
+          renderer.render(scene, camera);
+        } else if (!sceneRef.current.animationId) {
+          animate();
+        }
+      };
+
+      motionQuery.addEventListener("change", onMotionChange);
+
+      if (motionQuery.matches) {
+        renderer.render(scene, camera);
+      } else {
+        animate();
+      }
 
       // Save refs for cleanup
       sceneRef.current = {
@@ -228,6 +253,9 @@ export default function ShaderAnimation(): React.JSX.Element {
         uniforms,
         animationId: sceneRef.current.animationId,
         onWindowResize,
+        disposeListeners: () => {
+          motionQuery.removeEventListener("change", onMotionChange);
+        },
       };
     };
 
@@ -255,6 +283,9 @@ export default function ShaderAnimation(): React.JSX.Element {
       if (currentScene.onWindowResize) {
         window.removeEventListener("resize", currentScene.onWindowResize);
       }
+      if (currentScene.disposeListeners) {
+        currentScene.disposeListeners();
+      }
       if (currentScene.renderer) {
         currentScene.renderer.dispose();
         const canvas = containerEl?.querySelector("canvas");
@@ -266,6 +297,7 @@ export default function ShaderAnimation(): React.JSX.Element {
   return (
     <div
       ref={containerRef}
+      aria-hidden="true"
       style={{
         width: "100%",
         height: "100%",
