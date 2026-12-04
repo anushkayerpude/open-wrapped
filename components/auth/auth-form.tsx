@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 
 type AuthMode = "signin" | "signup";
 
 export function AuthForm() {
+  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,7 +18,6 @@ export function AuthForm() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
     {},
   );
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const headingId = useId();
   const emailId = useId();
@@ -26,23 +27,20 @@ export function AuthForm() {
   const passwordErrorId = useId();
   const toggleWarningId = useId();
 
-  const emailRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
-
   const validateField = (
     field: "email" | "password",
     value: string,
     currentMode: AuthMode,
   ): string | undefined => {
     if (field === "email") {
-      if (!value.trim()) return "Enter your email address.";
+      if (!value.trim()) return undefined;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
         return "Enter a valid email address.";
       }
       return undefined;
     }
 
-    if (!value) return "Enter your password.";
+    if (!value) return undefined;
     if (currentMode === "signup" && value.length < 8) {
       return "Use at least 8 characters.";
     }
@@ -53,40 +51,15 @@ export function AuthForm() {
     setMode(nextMode);
     setErrors({});
     setTouched({ email: false, password: false });
-    setStatusMessage(null);
   };
 
-  const handleOAuth = (provider: "Google" | "Spotify") => {
-    setErrors({});
-    setStatusMessage(
-      `${provider} sign-in will connect in the next step once auth providers are configured.`,
-    );
+  const proceedToScrollMotion = () => {
+    router.push("/scroll-motion");
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const emailError = validateField("email", email, mode);
-    const passwordError = validateField("password", password, mode);
-
-    setTouched({ email: true, password: true });
-    setErrors({ email: emailError, password: passwordError });
-
-    if (emailError) {
-      emailRef.current?.focus();
-      setStatusMessage(null);
-      return;
-    }
-    if (passwordError) {
-      passwordRef.current?.focus();
-      setStatusMessage(null);
-      return;
-    }
-
-    setStatusMessage(
-      mode === "signin"
-        ? `Ready to sign in as ${email.trim()} once backend auth is connected.`
-        : `Ready to create an account for ${email.trim()} once backend auth is connected.`,
-    );
+    proceedToScrollMotion();
   };
 
   return (
@@ -144,14 +117,14 @@ export function AuthForm() {
       <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <button
           type="button"
-          onClick={() => handleOAuth("Google")}
+          onClick={proceedToScrollMotion}
           className="min-h-12 cursor-pointer rounded-full border border-white/25 bg-white/[0.06] px-4 py-2.5 text-sm font-bold italic text-white transition-colors hover:border-white/55 hover:bg-white/12"
         >
           Continue with Google
         </button>
         <button
           type="button"
-          onClick={() => handleOAuth("Spotify")}
+          onClick={proceedToScrollMotion}
           className="min-h-12 cursor-pointer rounded-full border border-white/25 bg-white/[0.06] px-4 py-2.5 text-sm font-bold italic text-white transition-colors hover:border-white/55 hover:bg-white/12"
         >
           Continue with Spotify
@@ -168,7 +141,7 @@ export function AuthForm() {
 
       <form
         method="POST"
-        action="/auth"
+        action="/scroll-motion"
         onSubmit={handleSubmit}
         noValidate
         className="space-y-4"
@@ -178,14 +151,12 @@ export function AuthForm() {
             htmlFor={emailId}
             className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-200"
           >
-            Email <span aria-hidden="true">*</span>
+            Email
           </label>
           <input
-            ref={emailRef}
             id={emailId}
             name="email"
             type="email"
-            required
             value={email}
             autoComplete={mode === "signin" ? "username" : "email"}
             autoCorrect="off"
@@ -232,7 +203,7 @@ export function AuthForm() {
               htmlFor={passwordId}
               className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-200"
             >
-              Password <span aria-hidden="true">*</span>
+              Password
             </label>
             <button
               type="button"
@@ -255,11 +226,9 @@ export function AuthForm() {
           </div>
 
           <input
-            ref={passwordRef}
             id={passwordId}
             name="password"
             type={showPassword ? "text" : "password"}
-            required
             minLength={mode === "signup" ? 8 : undefined}
             value={password}
             autoComplete={
@@ -321,16 +290,6 @@ export function AuthForm() {
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </form>
-
-      {statusMessage && (
-        <p
-          role="status"
-          aria-live="polite"
-          className="mt-4 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs leading-relaxed text-zinc-200"
-        >
-          {statusMessage}
-        </p>
-      )}
     </section>
   );
 }

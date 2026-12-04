@@ -1,47 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-
-interface ThreeUniform<T> {
-  type: string;
-  value: T;
-}
-
-interface ThreeVector2 {
-  x: number;
-  y: number;
-}
-
-interface ThreeRenderer {
-  domElement: HTMLCanvasElement;
-  setPixelRatio: (value: number) => void;
-  setSize: (width: number, height: number) => void;
-  render: (scene: object, camera: object) => void;
-  dispose: () => void;
-}
-
-interface ThreeNamespace {
-  Camera: new () => { position: { z: number } };
-  Scene: new () => { add: (obj: object) => void };
-  PlaneBufferGeometry: new (width: number, height: number) => object;
-  Vector2: new () => ThreeVector2;
-  ShaderMaterial: new (params: {
-    uniforms: Record<string, ThreeUniform<unknown>>;
-    vertexShader: string;
-    fragmentShader: string;
-  }) => object;
-  Mesh: new (geometry: object, material: object) => object;
-  WebGLRenderer: new (params: {
-    antialias: boolean;
-    alpha: boolean;
-  }) => ThreeRenderer;
-}
-
-declare global {
-  interface Window {
-    THREE?: ThreeNamespace;
-  }
-}
+import {
+  loadThreeCdn,
+  type ThreeRenderer,
+  type ThreeUniform,
+  type ThreeVector2,
+} from "@/lib/three-cdn";
 
 interface ShaderSceneState {
   camera: { position: { z: number } } | null;
@@ -259,23 +224,15 @@ export default function ShaderAnimation(): React.JSX.Element {
       };
     };
 
-    // Load Three.js dynamically if needed
-    if (window.THREE) {
-      initThreeJS();
-    } else {
-      const script = document.createElement("script");
-      script.src =
-        "https://cdnjs.cloudflare.com/ajax/libs/three.js/89/three.min.js";
-      script.onload = () => {
-        if (isMounted) {
-          initThreeJS();
-        }
-      };
-      document.head.appendChild(script);
-    }
+    const cancelLoad = loadThreeCdn(() => {
+      if (isMounted) {
+        initThreeJS();
+      }
+    });
 
     return () => {
       isMounted = false;
+      cancelLoad();
       const currentScene = sceneRef.current;
       if (currentScene.animationId) {
         cancelAnimationFrame(currentScene.animationId);
