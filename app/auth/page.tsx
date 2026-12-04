@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AuthForm } from "@/components/auth/auth-form";
-import { ScrollingGridShader } from "@/components/ui/grid-shader";
+import LiningWavesShader from "@/components/ui/lining-waves-shader";
 
 export const metadata: Metadata = {
   title: "Sign in — open wrapped",
@@ -12,9 +12,7 @@ export const metadata: Metadata = {
 export default function AuthPage() {
   return (
     <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip bg-black text-white">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-        <ScrollingGridShader className="h-full w-full" />
-      </div>
+      <LiningWavesShader className="pointer-events-none z-0" />
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
         <Link
