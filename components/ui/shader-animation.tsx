@@ -47,11 +47,13 @@ export function ShaderAnimation({
         vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);
         float t = time*0.05;
         float lineWidth = 0.002;
+        float maxRadius = 2.25;
+        float rate = 5.0 / maxRadius;
 
         vec3 color = vec3(0.0);
         for(int j = 0; j < 3; j++){
           for(int i=0; i < 5; i++){
-            color[j] += lineWidth*float(i*i) / abs(fract(t - 0.01*float(j)+float(i)*0.01)*5.0 - length(uv) + mod(uv.x+uv.y, 0.2));
+            color[j] += lineWidth*float(i*i) / abs(fract((t - 0.01*float(j)+float(i)*0.01)*rate)*maxRadius - length(uv) + mod(uv.x+uv.y, 0.2));
           }
         }
         
@@ -86,9 +88,6 @@ export function ShaderAnimation({
     container.appendChild(renderer.domElement);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const clock = new THREE.Clock();
-    // Original 60Hz cycle was 20 / (0.05 * 60) ≈ 6.67s; 3s faster = ~3.67s per repeat
-    const TIME_UNITS_PER_SECOND = 20 / 3.67;
 
     // Handle window resize
     const onWindowResize = () => {
@@ -110,8 +109,7 @@ export function ShaderAnimation({
     const animate = () => {
       if (motionQuery.matches) return;
       const animationId = requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.1);
-      uniforms.time.value += delta * TIME_UNITS_PER_SECOND;
+      uniforms.time.value += 0.05;
       renderer.render(scene, camera);
 
       if (sceneRef.current) {
