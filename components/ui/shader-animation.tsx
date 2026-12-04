@@ -88,6 +88,8 @@ export function ShaderAnimation({
     container.appendChild(renderer.domElement);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const clock = new THREE.Clock();
+    const TIME_UNITS_PER_SECOND = 0.85;
 
     // Handle window resize
     const onWindowResize = () => {
@@ -109,7 +111,8 @@ export function ShaderAnimation({
     const animate = () => {
       if (motionQuery.matches) return;
       const animationId = requestAnimationFrame(animate);
-      uniforms.time.value += 0.05;
+      const delta = Math.min(clock.getDelta(), 0.1);
+      uniforms.time.value += delta * TIME_UNITS_PER_SECOND;
       renderer.render(scene, camera);
 
       if (sceneRef.current) {
